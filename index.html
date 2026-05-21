@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SOA-C03">
+<meta name="theme-color" content="#0a0f1a">
+<title>AWS SOA-C03 Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════════ */
+:root {
+  --orange:     #FF9900;
+  --orange-dim: #ff990033;
+  --dark:       #0a0f1a;
+  --dark2:      #111827;
+  --dark3:      #1c2535;
+  --dark4:      #232f3e;
+  --border:     #ffffff12;
+  --border2:    #ffffff20;
+  --text:       #f0f4f8;
+  --text2:      #94a3b8;
+  --text3:      #4a5568;
+
+  --d1: #3b82f6; --d1-bg: #3b82f615;
+  --d2: #14b8a6; --d2-bg: #14b8a615;
+  --d3: #f59e0b; --d3-bg: #f59e0b15;
+  --d4: #ef4444; --d4-bg: #ef444415;
+  --d5: #6366f1; --d5-bg: #6366f115;
+  --d6: #22c55e; --d6-bg: #22c55e15;
+
+  --green:  #22c55e; --green-bg:  #22c55e18;
+  --red:    #ef4444; --red-bg:    #ef444418;
+  --amber:  #f59e0b; --amber-bg:  #f59e0b18;
+  --blue:   #3b82f6; --blue-bg:   #3b82f618;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tab-h: 72px;
+}
+
+/* ═══════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; overflow: hidden; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════════ */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: 100dvh;
+}
+
+.screen {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  animation: fadeIn .22s ease;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: calc(var(--tab-h) + var(--safe-bottom) + 24px);
+}
+
+/* ═══════════════════════════════════════════════════
+   TAB BAR
+═══════════════════════════════════════════════════ */
+#tab-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--tab-h) + var(--safe-bottom));
+  background: rgba(10,15,26,.92);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  padding-top: 8px;
+  padding-bottom: var(--safe-bottom);
+  z-index: 100;
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 6px 0;
+  transition: opacity .15s;
+  opacity: .5;
+  -webkit-user-select: none;
+}
+.tab.active { opacity: 1; }
+.tab-icon { font-size: 22px; line-height: 1; transition: transform .2s cubic-bezier(.34,1.56,.64,1); }
+.tab.active .tab-icon { transform: scale(1.18); }
+.tab-label { font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600; color: var(--text2); letter-spacing: .02em; }
+.tab.active .tab-label { color: var(--orange); }
+
+/* ═══════════════════════════════════════════════════
+   TYPOGRAPHY UTILS
+═══════════════════════════════════════════════════ */
+.display { font-family: 'Syne', sans-serif; font-weight: 800; }
+.mono { font-family: 'DM Mono', monospace; }
+.label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
+
+/* ═══════════════════════════════════════════════════
+   CARDS & SURFACES
+═══════════════════════════════════════════════════ */
+.card {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.card-elevated {
+  background: var(--dark3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: 0 4px 24px #00000040;
+}
+
+/* ═══════════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════════ */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 24px;
+  border-radius: 100px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 600;
+  border: none; cursor: pointer;
+  transition: transform .12s, opacity .12s;
+  -webkit-user-select: none;
+}
+.btn:active { transform: scale(.96); opacity: .9; }
+.btn-primary { background: var(--orange); color: #0a0f1a; }
+.btn-secondary { background: var(--dark3); color: var(--text); border: 1px solid var(--border2); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-block { width: 100%; }
+.btn-sm { padding: 9px 16px; font-size: 13px; }
+
+/* ═══════════════════════════════════════════════════
+   BADGE / PILL
+═══════════════════════════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════════════ */
+.pbar { height: 6px; border-radius: 100px; background: var(--dark4); overflow: hidden; }
+.pbar-fill { height: 100%; border-radius: 100px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+
+/* ═══════════════════════════════════════════════════
+   TIP BOXES
+═══════════════════════════════════════════════════ */
+.tip-box {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  border-left: 3px solid;
+  margin: 12px 0;
+}
+.tip-box.tip  { background: var(--amber-bg); border-color: var(--amber); }
+.tip-box.warn { background: var(--red-bg);   border-color: var(--red); }
+.tip-box.pro  { background: var(--green-bg); border-color: var(--green); }
+.tip-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 5px; }
+.tip-box.tip  .tip-label { color: var(--amber); }
+.tip-box.warn .tip-label { color: var(--red); }
+.tip-box.pro  .tip-label { color: var(--green); }
+.tip-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+/* ═══════════════════════════════════════════════════
+   INSTALL BANNER
+═══════════════════════════════════════════════════ */
+#install-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: var(--orange);
+  color: var(--dark);
+  padding: calc(var(--safe-top) + 10px) 16px 12px;
+  font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+  animation: slideDown .3s ease;
+}
+@keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+#install-banner button { margin-left: auto; background: var(--dark); color: var(--orange); border: none; padding: 6px 14px; border-radius: 100px; font-size: 12px; font-weight: 700; cursor: pointer; }
+#install-banner .close-btn { background: none; color: var(--dark); padding: 4px 8px; font-size: 18px; }
+
+/* ════════════════════════════════════════════════════════════════════
+   SCREEN 1: HOME DASHBOARD
+════════════════════════════════════════════════════════════════════ */
+#screen-home .hero {
+  padding: calc(var(--safe-top) + 24px) 20px 28px;
+  background: linear-gradient(160deg, var(--dark4) 0%, var(--dark) 100%);
+  position: relative; overflow: hidden;
+}
+#screen-home .hero::before {
+  content: '';
+  position: absolute; top: -60px; right: -40px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, var(--orange-dim) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+.hero-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 32px; color: var(--text); line-height: 1.1; margin-bottom: 6px; }
+.hero-sub { font-size: 14px; color: var(--text2); margin-bottom: 18px; }
+.hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.hero-pill { background: #ffffff0f; border: 1px solid var(--border); border-radius: 100px; padding: 5px 12px; font-size: 11px; font-weight: 600; color: var(--text2); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px 16px 0; }
+.stat-card { background: var(--dark2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 10px; text-align: center; }
+.stat-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; color: var(--orange); line-height: 1; margin-bottom: 4px; }
+.stat-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 16px 0; }
+.quick-card {
+  border-radius: var(--radius); padding: 20px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+  cursor: pointer; border: 1px solid var(--border);
+  transition: transform .12s, opacity .12s;
+  -webkit-user-select: none;
+}
+.quick-card:active { transform: scale(.96); opacity: .9; }
+.quick-icon { font-size: 28px; }
+.quick-label { font-weight: 700; font-size: 14px; color: var(--text); }
+
+.domain-readiness { padding: 16px; }
+.section-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; color: var(--text); margin-bottom: 14px; }
+.domain-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.domain-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.domain-name { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.domain-pct { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; color: var(--text2); width: 32px; text-align: right; flex-shrink: 0; }
+
+.tips-section { padding: 0 16px 16px; }
+.tip-item { background: var(--dark2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 8px; font-size: 13px; line-height: 1.6; color: var(--text2); }
+
+/* ════════════════════════════════════════════════════════════════════
+   SCREEN 2: STUDY
+════════════════════════════════════════════════════════════════════ */
+#screen-study .screen-header {
+  padding: calc(var(--safe-top) + 20px) 20px 16px;
+  background: var(--dark);
+  border-bottom: 1px solid var(--border);
+}
+.screen-header h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; color: var(--text); }
+.screen-header p { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+.domain-cards { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.domain-card-item {
+  border-radius: var(--radius); overflow: hidden; cursor: pointer;
+  transition: transform .12s; -webkit-user-select: none;
+}
+.domain-card-item:active { transform: scale(.98); }
+.domain-card-grad { padding: 18px 16px; }
+.domain-card-num { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.6); margin-bottom: 4px; }
+.domain-card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 17px; color: #fff; margin-bottom: 4px; line-height: 1.25; }
+.domain-card-services { font-size: 11px; color: rgba(255,255,255,.65); margin-bottom: 12px; }
+.domain-card-footer { display: flex; align-items: center; justify-content: space-between; }
+.domain-card-topics { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); }
+
+/* Domain detail panel */
+.panel-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,.6);
+  display: none;
+  animation: fadeIn .2s ease;
+}
+.panel-overlay.open { display: block; }
+.panel {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 301;
+  background: var(--dark2);
+  border-radius: 24px 24px 0 0;
+  max-height: 90vh;
+  display: flex; flex-direction: column;
+  transform: translateY(100%);
+  transition: transform .32s cubic-bezier(.32,0,.67,0);
+  padding-bottom: var(--safe-bottom);
+}
+.panel.open { transform: translateY(0); transition: transform .32s cubic-bezier(.33,1,.68,1); }
+.panel-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 2px; margin: 12px auto 0; flex-shrink: 0; }
+.panel-header { padding: 16px 20px 0; flex-shrink: 0; }
+.panel-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.panel-close { width: 32px; height: 32px; border-radius: 50%; background: var(--dark3); border: none; color: var(--text2); font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.panel-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; color: var(--text); line-height: 1.2; }
+.panel-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 20px 32px; }
+
+.topic-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+  cursor: pointer; -webkit-user-select: none;
+}
+.topic-row:last-child { border-bottom: none; }
+.topic-accent { width: 3px; height: 40px; border-radius: 2px; flex-shrink: 0; margin-top: 2px; }
+.topic-name { font-size: 15px; font-weight: 600; color: var(--text); flex: 1; line-height: 1.3; }
+.topic-preview { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.topic-arrow { color: var(--text3); font-size: 14px; flex-shrink: 0; margin-top: 4px; }
+
+/* Topic detail panel (nested) */
+.topic-panel { z-index: 400; }
+.topic-panel-overlay { z-index: 399; }
+.topic-body-text { font-size: 15px; color: var(--text); line-height: 1.7; margin-bottom: 16px; }
+.bullet-item { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
+.bullet-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 7px; }
+.bullet-text { font-size: 14px; color: var(--text); line-height: 1.6; flex: 1; }
+
+/* Notes area */
+.notes-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border2); background: transparent;
+  color: var(--text2); font-size: 14px; font-weight: 600;
+  cursor: pointer; width: 100%; margin-bottom: 12px;
+  -webkit-user-select: none;
+}
+.notes-textarea {
+  width: 100%; min-height: 120px;
+  background: var(--dark3); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 12px 14px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  color: var(--text); resize: none; outline: none;
+  -webkit-appearance: none;
+}
+.notes-textarea::placeholder { color: var(--text3); }
+
+/* ════════════════════════════════════════════════════════════════════
+   SCREEN 3: FLASHCARDS
+════════════════════════════════════════════════════════════════════ */
+#screen-flash .screen-header {
+  padding: calc(var(--safe-top) + 20px) 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.flash-filters { padding: 14px 16px 0; }
+.filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-pill {
+  flex-shrink: 0; padding: 7px 14px; border-radius: 100px;
+  border: 1.5px solid var(--border2);
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  cursor: pointer; -webkit-user-select: none;
+  transition: all .12s;
+}
+.filter-pill.active { border-color: var(--orange); background: var(--orange-dim); color: var(--orange); }
+
+.flash-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; padding: 14px 16px 0; }
+.flash-stat { background: var(--dark2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 10px; text-align: center; }
+.flash-stat-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; line-height: 1; margin-bottom: 3px; }
+.flash-stat-lbl { font-size: 9px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; }
+
+.flash-list { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.flash-item {
+  background: var(--dark2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px;
+  display: flex; align-items: flex-start; gap: 10px;
+  cursor: pointer; -webkit-user-select: none;
+  transition: transform .1s;
+}
+.flash-item:active { transform: scale(.98); }
+.flash-item-accent { width: 3px; border-radius: 2px; align-self: stretch; flex-shrink: 0; min-height: 36px; }
+.flash-item-term { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; line-height: 1.4; }
+.flash-item-def { font-size: 12px; color: var(--text2); margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.flash-status { flex-shrink: 0; margin-top: 2px; }
+
+/* Drill mode */
+#drill-screen {
+  position: fixed; inset: 0; z-index: 500;
+  background: var(--dark);
+  display: none; flex-direction: column;
+}
+#drill-screen.open { display: flex; animation: fadeIn .2s ease; }
+.drill-header { padding: calc(var(--safe-top) + 16px) 20px 12px; display: flex; align-items: center; gap: 12px; }
+.drill-close { width: 32px; height: 32px; background: var(--dark2); border: none; border-radius: 50%; color: var(--text2); font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.drill-progress-wrap { flex: 1; }
+.drill-counter { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); white-space: nowrap; }
+
+.drill-card-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 20px; perspective: 1000px; }
+.drill-hint { font-size: 12px; color: var(--text3); margin-bottom: 16px; }
+.card-flipper { width: 100%; max-width: 360px; height: 260px; cursor: pointer; -webkit-user-select: none; position: relative; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4,0,.2,1); }
+.card-flipper.flipped { transform: rotateY(180deg); }
+.card-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--dark2); border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  padding: 24px; display: flex; flex-direction: column;
+  box-shadow: 0 8px 32px #00000060;
+  border-top-width: 3px;
+}
+.card-face-back { transform: rotateY(180deg); }
+.card-face-label { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px; }
+.card-face-front .card-face-label { color: var(--text3); }
+.card-face-back .card-face-label { color: var(--orange); }
+.card-term { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; color: var(--text); line-height: 1.3; flex: 1; display: flex; align-items: center; }
+.card-def { font-size: 14px; color: var(--text); line-height: 1.65; flex: 1; overflow-y: auto; }
+.card-flip-hint { display: flex; align-items: center; gap: 5px; color: var(--text3); font-size: 11px; margin-top: 12px; }
+
+.drill-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px 20px; }
+.drill-btn {
+  padding: 16px; border-radius: var(--radius); border: 2px solid;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer; -webkit-user-select: none;
+  transition: transform .1s;
+  font-weight: 600; font-size: 14px;
+}
+.drill-btn:active { transform: scale(.96); }
+.drill-btn.learning { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+.drill-btn.known    { border-color: var(--green);  background: var(--green-bg);  color: var(--green); }
+.drill-skip { text-align: center; padding-bottom: calc(var(--safe-bottom) + 12px); color: var(--text3); font-size: 12px; cursor: pointer; }
+
+.drill-complete { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; text-align: center; gap: 16px; }
+.drill-complete-emoji { font-size: 64px; }
+.drill-complete h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; color: var(--text); }
+.drill-complete p { font-size: 15px; color: var(--text2); line-height: 1.6; }
+
+/* ════════════════════════════════════════════════════════════════════
+   SCREEN 4: QUIZ
+════════════════════════════════════════════════════════════════════ */
+#screen-quiz .screen-header { padding: calc(var(--safe-top) + 20px) 20px 16px; border-bottom: 1px solid var(--border); }
+
+.quiz-setup { padding: 16px; }
+.domain-filter-list { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+.domain-filter-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  -webkit-user-select: none; transition: background .1s;
+}
+.domain-filter-row:last-child { border-bottom: none; }
+.domain-filter-row.selected { background: var(--dark3); }
+.domain-filter-name { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.domain-filter-count { font-size: 12px; color: var(--text2); font-family: 'DM Mono', monospace; }
+.domain-filter-check { color: var(--orange); font-size: 16px; }
+
+/* In-quiz */
+#quiz-screen {
+  position: fixed; inset: 0; z-index: 500;
+  background: var(--dark); display: none;
+  flex-direction: column;
+}
+#quiz-screen.open { display: flex; }
+.quiz-q-header { padding: calc(var(--safe-top) + 12px) 20px 12px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+.quiz-q-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 20px calc(var(--safe-bottom) + 32px); }
+.quiz-q-text { font-size: 17px; font-weight: 600; color: var(--text); line-height: 1.55; margin-bottom: 24px; }
+.quiz-option {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border2); background: var(--dark2);
+  margin-bottom: 10px; cursor: pointer;
+  transition: all .15s; -webkit-user-select: none;
+}
+.quiz-option:active { transform: scale(.98); }
+.quiz-option.correct { border-color: var(--green); background: var(--green-bg); }
+.quiz-option.wrong   { border-color: var(--red);   background: var(--red-bg); }
+.quiz-option.dim     { opacity: .45; }
+.option-letter {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--dark3); display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--text2); flex-shrink: 0;
+}
+.quiz-option.correct .option-letter { background: var(--green); color: #fff; }
+.quiz-option.wrong   .option-letter { background: var(--red);   color: #fff; }
+.option-text { font-size: 14px; color: var(--text); line-height: 1.5; flex: 1; padding-top: 4px; }
+.quiz-explain { border-radius: var(--radius-sm); padding: 14px 16px; background: var(--blue-bg); border-left: 3px solid var(--blue); margin-bottom: 16px; }
+.quiz-explain-label { font-size: 10px; font-weight: 700; color: var(--blue); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.quiz-explain-text { font-size: 13px; color: var(--text); line-height: 1.65; }
+.quiz-explain-toggle { display: flex; align-items: center; gap: 6px; color: var(--blue); font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 14px; -webkit-user-select: none; }
+
+/* Results */
+.quiz-results { padding: 20px 20px calc(var(--safe-bottom) + 32px); }
+.score-card { border-top-width: 4px; text-align: center; padding: 28px 20px; margin-bottom: 20px; }
+.score-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 56px; line-height: 1; margin-bottom: 8px; }
+.score-sub { font-size: 14px; color: var(--text2); margin-bottom: 16px; }
+.wrong-item { border-radius: var(--radius-sm); padding: 14px; border: 1px solid var(--border2); margin-bottom: 10px; border-left-width: 3px; border-left-color: var(--red); }
+.wrong-q { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; line-height: 1.4; }
+.wrong-yours { font-size: 12px; color: var(--red); margin-bottom: 3px; }
+.wrong-correct { font-size: 12px; color: var(--green); margin-bottom: 8px; }
+.wrong-explain { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+/* ════════════════════════════════════════════════════════════════════
+   SCREEN 5: TRACKER
+════════════════════════════════════════════════════════════════════ */
+#screen-track .screen-header { padding: calc(var(--safe-top) + 20px) 20px 16px; border-bottom: 1px solid var(--border); }
+.tracker-body { padding: 16px; }
+
+.week-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 8px; margin-bottom: 20px; }
+.week-cell { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.week-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--dark3); border: 1.5px solid var(--border); }
+.week-dot.studied { background: var(--orange); border-color: var(--orange); }
+.week-day-lbl { font-size: 9px; font-weight: 700; color: var(--text3); text-transform: uppercase; }
+
+.log-btn { margin-bottom: 20px; }
+
+.session-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.session-item:last-child { border-bottom: none; }
+.session-date-badge { background: var(--dark3); border-radius: var(--radius-sm); padding: 8px 10px; text-align: center; min-width: 44px; }
+.session-month { font-size: 9px; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: .08em; }
+.session-day-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; color: var(--text); line-height: 1; }
+.session-info { flex: 1; }
+.session-mins { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.session-conf { display: flex; gap: 3px; margin-bottom: 5px; }
+.conf-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dark3); }
+.session-notes { font-size: 12px; color: var(--text2); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Log modal */
+#log-modal {
+  position: fixed; inset: 0; z-index: 600;
+  display: none;
+}
+#log-modal.open { display: block; }
+#log-modal .overlay { position: absolute; inset: 0; background: rgba(0,0,0,.7); }
+.log-sheet {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: var(--dark2); border-radius: 24px 24px 0 0;
+  padding-bottom: var(--safe-bottom);
+  max-height: 92vh; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  transform: translateY(100%);
+  transition: transform .32s cubic-bezier(.33,1,.68,1);
+}
+#log-modal.open .log-sheet { transform: translateY(0); }
+.log-sheet-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 2px; margin: 12px auto 0; }
+.log-header { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.log-header h2 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; color: var(--text); }
+.log-save { color: var(--orange); font-size: 15px; font-weight: 700; border: none; background: none; cursor: pointer; }
+.log-cancel { color: var(--text2); font-size: 15px; border: none; background: none; cursor: pointer; }
+.log-body { padding: 20px; }
+.log-field-label { font-size: 12px; font-weight: 700; color: var(--text2); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 8px; margin-top: 18px; }
+.log-field-label:first-child { margin-top: 0; }
+.log-input {
+  width: 100%; background: var(--dark3); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 12px 14px;
+  font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--text);
+  outline: none; -webkit-appearance: none;
+}
+.log-input::placeholder { color: var(--text3); }
+.log-domain-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.log-domain-chip {
+  padding: 8px 14px; border-radius: 100px;
+  border: 1.5px solid var(--border2); font-size: 13px; font-weight: 600;
+  color: var(--text2); cursor: pointer; -webkit-user-select: none;
+}
+.log-conf-row { display: flex; gap: 10px; }
+.log-conf-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  background: transparent; font-size: 17px; font-weight: 700;
+  color: var(--text2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .12s;
+}
+.log-conf-btn.active { border-color: var(--orange); background: var(--orange-dim); color: var(--orange); }
+
+/* ════════════════════════════════════════════════════════════════════
+   COUNTDOWN
+════════════════════════════════════════════════════════════════════ */
+.countdown-grid { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; }
+.countdown-row { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.countdown-row:last-child { border-bottom: none; }
+.countdown-day { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--orange); text-transform: uppercase; min-width: 44px; padding-top: 2px; }
+.countdown-focus { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.countdown-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+/* ════════════════════════════════════════════════════════════════════
+   EMPTY STATES
+════════════════════════════════════════════════════════════════════ */
+.empty-state { text-align: center; padding: 48px 24px; }
+.empty-emoji { font-size: 52px; margin-bottom: 16px; }
+.empty-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; color: var(--text); margin-bottom: 8px; }
+.empty-sub { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+/* divider */
+.divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* section spacing */
+.section { padding: 16px; }
+.section + .section { padding-top: 0; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════════════════════════════════════════
+       INSTALL BANNER (Safari / iOS)
+  ══════════════════════════════════════════════ -->
+  <div id="install-banner" style="display:none">
+    <span>📲</span>
+    <span>Add to Home Screen for the best experience</span>
+    <button onclick="dismissBanner()">✕</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: HOME
+  ══════════════════════════════════════════════ -->
+  <div id="screen-home" class="screen active">
+    <div class="scroll-area">
+      <div class="hero">
+        <div class="hero-eyebrow">AWS Certified · SOA-C03</div>
+        <div class="hero-title display">CloudOps<br>Engineer</div>
+        <div class="hero-sub">Associate Exam — Study Guide</div>
+        <div class="hero-pills">
+          <span class="hero-pill">65 Questions</span>
+          <span class="hero-pill">130 Minutes</span>
+          <span class="hero-pill">720/1000 to Pass</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="home-sessions">0</div>
+          <div class="stat-label">Sessions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="home-known" style="color:var(--green)">0</div>
+          <div class="stat-label">Cards Known</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="home-quiz" style="color:var(--amber)">—</div>
+          <div class="stat-label">Avg Quiz</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Quick Start</div>
+        <div class="quick-grid">
+          <div class="quick-card" style="background:var(--dark4);border-color:var(--d1)" onclick="goTab('study')">
+            <div class="quick-icon">📖</div>
+            <div class="quick-label">Study Content</div>
+          </div>
+          <div class="quick-card" style="background:var(--dark4);border-color:var(--d2)" onclick="goTab('flash')">
+            <div class="quick-icon">🃏</div>
+            <div class="quick-label">Flashcards</div>
+          </div>
+          <div class="quick-card" style="background:var(--dark4);border-color:var(--d4)" onclick="goTab('quiz')">
+            <div class="quick-icon">🎯</div>
+            <div class="quick-label">Practice Quiz</div>
+          </div>
+          <div class="quick-card" style="background:var(--dark4);border-color:var(--d6)" onclick="goTab('track')">
+            <div class="quick-icon">📅</div>
+            <div class="quick-label">Log Session</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain-readiness section" style="padding-top:0">
+        <div class="section-title">Domain Readiness</div>
+        <div id="home-domain-bars"></div>
+      </div>
+
+      <div class="tips-section">
+        <div class="tip-item">⚡ Active recall beats passive reading. Close notes and write what you remember.</div>
+        <div class="tip-item">🔁 Spaced repetition: Day 1 → 3 → 7 → 14 → 30. Review hard cards first.</div>
+        <div class="tip-item">🎯 The exam rewards understanding WHY, not memorising service lists.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: STUDY
+  ══════════════════════════════════════════════ -->
+  <div id="screen-study" class="screen">
+    <div class="screen-header">
+      <h1 class="display">Study</h1>
+      <p>6 domains · Tap to explore</p>
+    </div>
+    <div class="scroll-area">
+      <div class="domain-cards" id="domain-cards-list"></div>
+    </div>
+  </div>
+
+  <!-- Domain detail panel -->
+  <div class="panel-overlay" id="domain-overlay" onclick="closePanel('domain')"></div>
+  <div class="panel" id="domain-panel">
+    <div class="panel-handle"></div>
+    <div class="panel-header">
+      <div class="panel-header-top">
+        <div>
+          <div class="label" id="panel-domain-label" style="margin-bottom:4px"></div>
+          <div class="panel-title" id="panel-domain-title"></div>
+        </div>
+        <button class="panel-close" onclick="closePanel('domain')">✕</button>
+      </div>
+      <button class="notes-btn" id="panel-notes-btn" onclick="openNotesForDomain()">
+        ✏️ <span id="panel-notes-btn-text">Add My Notes</span>
+      </button>
+      <div id="panel-notes-preview" style="display:none;margin-bottom:12px"></div>
+    </div>
+    <div class="panel-scroll">
+      <div id="panel-topics-list"></div>
+    </div>
+  </div>
+
+  <!-- Topic detail panel -->
+  <div class="panel-overlay topic-panel-overlay" id="topic-overlay" onclick="closePanel('topic')"></div>
+  <div class="panel topic-panel" id="topic-panel">
+    <div class="panel-handle"></div>
+    <div class="panel-header">
+      <div class="panel-header-top">
+        <div class="panel-title" id="panel-topic-title" style="font-size:18px"></div>
+        <button class="panel-close" onclick="closePanel('topic')">✕</button>
+      </div>
+    </div>
+    <div class="panel-scroll" id="panel-topic-body"></div>
+  </div>
+
+  <!-- Notes panel -->
+  <div class="panel-overlay" id="notes-overlay" onclick="closePanel('notes')"></div>
+  <div class="panel" id="notes-panel" style="z-index:402">
+    <div class="panel-handle"></div>
+    <div class="panel-header">
+      <div class="panel-header-top">
+        <div class="panel-title">My Notes</div>
+        <div style="display:flex;gap:8px">
+          <button onclick="saveNotes()" style="background:var(--orange);color:var(--dark);border:none;padding:7px 18px;border-radius:100px;font-weight:700;font-size:14px;cursor:pointer">Save</button>
+          <button class="panel-close" onclick="closePanel('notes')">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel-scroll">
+      <textarea class="notes-textarea" id="notes-textarea" placeholder="Write your notes for this domain here…"></textarea>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: FLASHCARDS
+  ══════════════════════════════════════════════ -->
+  <div id="screen-flash" class="screen">
+    <div class="screen-header">
+      <h1 class="display">Flashcards</h1>
+      <p id="flash-subtitle">41 cards across 6 domains</p>
+    </div>
+    <div class="scroll-area">
+      <div class="flash-filters">
+        <div class="label" style="margin-bottom:8px">Filter by Domain</div>
+        <div class="filter-row" id="flash-domain-filter"></div>
+        <div class="label" style="margin:12px 0 8px">Filter by Status</div>
+        <div class="filter-row" id="flash-status-filter">
+          <div class="filter-pill active" data-status="all" onclick="setFlashStatus('all')">All</div>
+          <div class="filter-pill" data-status="learning" onclick="setFlashStatus('learning')">↻ Learning</div>
+          <div class="filter-pill" data-status="unseen" onclick="setFlashStatus('unseen')">● Unseen</div>
+        </div>
+      </div>
+
+      <div class="flash-stats">
+        <div class="flash-stat">
+          <div class="flash-stat-val" id="fs-known" style="color:var(--green)">0</div>
+          <div class="flash-stat-lbl">Known</div>
+        </div>
+        <div class="flash-stat">
+          <div class="flash-stat-val" id="fs-learning" style="color:var(--amber)">0</div>
+          <div class="flash-stat-lbl">Learning</div>
+        </div>
+        <div class="flash-stat">
+          <div class="flash-stat-val" id="fs-unseen" style="color:var(--text3)">0</div>
+          <div class="flash-stat-lbl">Unseen</div>
+        </div>
+      </div>
+
+      <div class="section" style="padding-top:14px">
+        <button class="btn btn-primary btn-block" id="drill-start-btn" onclick="startDrill()">Drill Cards</button>
+      </div>
+
+      <div class="flash-list" id="flash-list"></div>
+    </div>
+  </div>
+
+  <!-- Drill screen -->
+  <div id="drill-screen">
+    <div class="drill-header">
+      <button class="drill-close" onclick="closeDrill()">✕</button>
+      <div class="drill-progress-wrap">
+        <div class="pbar"><div class="pbar-fill" id="drill-pbar" style="background:var(--orange);width:0%"></div></div>
+      </div>
+      <div class="drill-counter" id="drill-counter">1 / 1</div>
+    </div>
+
+    <div id="drill-card-area" class="drill-card-area">
+      <div class="drill-hint" id="drill-hint">Tap card to reveal definition</div>
+      <div class="card-flipper" id="card-flipper" onclick="flipCard()">
+        <div class="card-face card-face-front" id="card-front">
+          <div class="card-face-label">TERM</div>
+          <div class="card-term" id="card-term-text"></div>
+          <div class="card-flip-hint">↩ Tap to flip</div>
+        </div>
+        <div class="card-face card-face-back" id="card-back">
+          <div class="card-face-label">DEFINITION</div>
+          <div class="card-def" id="card-def-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="drill-actions" class="drill-actions" style="display:none">
+      <button class="drill-btn learning" onclick="markCard('learning')">↻ Still Learning</button>
+      <button class="drill-btn known"    onclick="markCard('known')">✓ Got It!</button>
+    </div>
+    <div class="drill-skip" id="drill-skip" onclick="skipCard()">Skip →</div>
+
+    <div id="drill-complete" class="drill-complete" style="display:none">
+      <div class="drill-complete-emoji">🎯</div>
+      <h2>Round Complete!</h2>
+      <p id="drill-complete-text"></p>
+      <div class="pbar" style="width:100%;height:10px;margin:8px 0 20px"><div class="pbar-fill" id="drill-complete-bar" style="background:var(--green)"></div></div>
+      <button class="btn btn-primary btn-block" onclick="restartDrill()" style="margin-bottom:10px">Drill Again</button>
+      <button class="btn btn-ghost btn-block" onclick="closeDrill()">Back to Flashcards</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: QUIZ
+  ══════════════════════════════════════════════ -->
+  <div id="screen-quiz" class="screen">
+    <div class="screen-header">
+      <h1 class="display">Practice Quiz</h1>
+      <p>14 exam-style questions with explanations</p>
+    </div>
+    <div class="scroll-area">
+      <div class="quiz-setup section">
+        <div id="quiz-past-stats" style="display:none">
+          <div class="stats-grid" style="padding:0;margin-bottom:16px" id="quiz-stat-grid"></div>
+        </div>
+        <div class="label" style="margin-bottom:10px">Filter by Domain</div>
+        <div class="domain-filter-list" id="quiz-domain-filter"></div>
+        <button class="btn btn-primary btn-block" id="quiz-start-btn" onclick="startQuiz()">Start Quiz</button>
+        <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="showQuizHistory()">View History</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz question screen -->
+  <div id="quiz-screen">
+    <div class="quiz-q-header">
+      <button class="drill-close" onclick="closeQuiz()">✕</button>
+      <div class="drill-progress-wrap">
+        <div class="pbar"><div class="pbar-fill" id="quiz-pbar" style="background:var(--orange);width:0%"></div></div>
+      </div>
+      <div class="drill-counter" id="quiz-counter">1 / 1</div>
+    </div>
+    <div class="quiz-q-scroll" id="quiz-q-scroll">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: TRACKER
+  ══════════════════════════════════════════════ -->
+  <div id="screen-track" class="screen">
+    <div class="screen-header">
+      <h1 class="display">Tracker</h1>
+      <p>Consistency is how the exam gets easier</p>
+    </div>
+    <div class="scroll-area">
+      <div class="tracker-body">
+        <div class="label" style="margin-bottom:10px">This Week</div>
+        <div class="week-grid" id="week-grid"></div>
+
+        <button class="btn btn-primary btn-block log-btn" onclick="openLogModal()">+ Log Study Session</button>
+
+        <div class="stats-grid" style="padding:0;margin-bottom:20px" id="track-stats-grid"></div>
+
+        <div class="section-title" style="margin-bottom:12px">7-Day Final Week Plan</div>
+        <div class="countdown-grid">
+          <div class="countdown-row"><div class="countdown-day">Day 7</div><div><div class="countdown-focus">Domains 1 &amp; 2</div><div class="countdown-desc">CloudWatch, CloudTrail, Config, DR strategies</div></div></div>
+          <div class="countdown-row"><div class="countdown-day">Day 6</div><div><div class="countdown-focus">Domains 3 &amp; 4</div><div class="countdown-desc">CloudFormation, SSM, IAM, KMS, GuardDuty</div></div></div>
+          <div class="countdown-row"><div class="countdown-day">Day 5</div><div><div class="countdown-focus">Domains 5 &amp; 6</div><div class="countdown-desc">VPC, Load Balancers, Cost tools, Savings Plans</div></div></div>
+          <div class="countdown-row"><div class="countdown-day">Day 4</div><div><div class="countdown-focus">Weak Areas</div><div class="countdown-desc">Review every session marked confidence 1–2</div></div></div>
+          <div class="countdown-row"><div class="countdown-day">Day 3</div><div><div class="countdown-focus">Practice Quiz</div><div class="countdown-desc">Full timed quiz. Review ALL wrong answers.</div></div></div>
+          <div class="countdown-row"><div class="countdown-day">Day 2</div><div><div class="countdown-focus">Flashcard Drill</div><div class="countdown-desc">Hard cards only. Rest in the evening.</div></div></div>
+          <div class="countdown-row"><div class="countdown-day">Day 1</div><div><div class="countdown-focus">🧘 Rest + Light Review</div><div class="countdown-desc">Mnemonics only. Sleep 8 hours. You're ready.</div></div></div>
+        </div>
+
+        <div class="section-title" style="margin-bottom:12px">Session History</div>
+        <div id="session-history"></div>
+
+        <div style="margin-top:24px;text-align:center">
+          <button onclick="confirmReset()" style="background:none;border:none;color:var(--text3);font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+            🗑 Reset All Progress
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LOG SESSION MODAL
+  ══════════════════════════════════════════════ -->
+  <div id="log-modal">
+    <div class="overlay" onclick="closeLogModal()"></div>
+    <div class="log-sheet">
+      <div class="log-sheet-handle"></div>
+      <div class="log-header">
+        <button class="log-cancel" onclick="closeLogModal()">Cancel</button>
+        <h2>Log Session</h2>
+        <button class="log-save" onclick="saveSession()">Save</button>
+      </div>
+      <div class="log-body">
+        <div class="log-field-label">Minutes Studied</div>
+        <input class="log-input" id="log-minutes" type="number" placeholder="e.g. 45" inputmode="numeric">
+        <div class="log-field-label">Domains Covered</div>
+        <div class="log-domain-grid" id="log-domain-chips"></div>
+        <div class="log-field-label">Confidence (1 = rough, 5 = solid)</div>
+        <div class="log-conf-row" id="log-conf-row"></div>
+        <div class="log-field-label">Notes (optional)</div>
+        <textarea class="log-input" id="log-notes" rows="3" placeholder="What clicked? What needs more review?" style="resize:none;height:80px"></textarea>
+        <div style="height:24px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       TAB BAR
+  ══════════════════════════════════════════════ -->
+  <div id="tab-bar">
+    <div class="tab active" data-tab="home" onclick="goTab('home')">
+      <div class="tab-icon">🏠</div>
+      <div class="tab-label">Home</div>
+    </div>
+    <div class="tab" data-tab="study" onclick="goTab('study')">
+      <div class="tab-icon">📖</div>
+      <div class="tab-label">Study</div>
+    </div>
+    <div class="tab" data-tab="flash" onclick="goTab('flash')">
+      <div class="tab-icon">🃏</div>
+      <div class="tab-label">Cards</div>
+    </div>
+    <div class="tab" data-tab="quiz" onclick="goTab('quiz')">
+      <div class="tab-icon">🎯</div>
+      <div class="tab-label">Quiz</div>
+    </div>
+    <div class="tab" data-tab="track" onclick="goTab('track')">
+      <div class="tab-icon">📅</div>
+      <div class="tab-label">Tracker</div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+/* ═══════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════ */
+const DOMAINS = [
+  { id:1, title:'Monitoring, Logging & Remediation', short:'Monitoring', weight:'20%', services:'CloudWatch · CloudTrail · Config · EventBridge · SSM', color:'#3b82f6',
+    topics:[
+      { id:'1-1', title:'Amazon CloudWatch', body:'CloudWatch is AWS\'s primary monitoring service. It collects metrics, logs, and events across your AWS resources in real time.', bullets:['Metrics: time-ordered data points (CPUUtilization, NetworkIn, etc.)','Alarms: monitor a metric and fire actions when threshold breached','Dashboards: visualize metrics across multiple services','Logs: centralize log data from EC2, Lambda, ECS, and more','Logs Insights: SQL-like query engine over log groups'], tip:'The CloudWatch Agent MUST be installed on EC2 to collect memory and disk metrics — NOT collected by default. This is the most common exam trap.', tipType:'warn' },
+      { id:'1-2', title:'CloudWatch Alarms', body:'Alarms monitor a metric and trigger actions. Alarm states: OK, ALARM, INSUFFICIENT_DATA.', bullets:['OK: metric is within threshold','ALARM: metric breached — triggers SNS, Auto Scaling, or EC2 action','INSUFFICIENT_DATA: not enough data yet (common at startup)','Composite Alarms: combine multiple alarms with AND/OR logic','Actions: SNS notification, Auto Scaling policy, EC2 stop/start/reboot'], tip:'M out of N evaluation periods must breach before an alarm fires. "Datapoints to alarm" and "evaluation periods" are separate settings.', tipType:'tip' },
+      { id:'1-3', title:'AWS CloudTrail', body:'CloudTrail records API calls in your account: WHO did WHAT, from WHERE, WHEN. Enabled by default — 90 days free.', bullets:['Management Events: control-plane operations (create, delete, modify)','Data Events: S3 object-level ops, Lambda invocations — NOT on by default','Insights: ML detection of unusual API call patterns','Multi-region trail: capture all regions in one S3 bucket','Log file integrity: SHA-256 hash validation for tamper detection'], tip:'CloudTrail vs Config: Trail = WHO did WHAT (detective). Config = WHAT changed (auditor). Both together = full compliance coverage.', tipType:'tip' },
+      { id:'1-4', title:'AWS Config', body:'Config continuously records resource configurations and evaluates them against desired states. Answers: what changed and is it compliant?', bullets:['Configuration History: timeline of config changes for any resource','Config Rules: evaluate resources against best practices','Conformance Packs: bundle of Rules + remediation actions','Remediation: auto-trigger SSM Automation on non-compliant resources','Multi-account aggregation: central compliance view across an Org'], tip:'Config Drift Detection ≠ CloudFormation Drift Detection. Config tracks ALL resource changes. CloudFormation only tracks resources it manages.', tipType:'tip' },
+      { id:'1-5', title:'EventBridge & Remediation', body:'EventBridge routes events between AWS services and custom apps. It is the backbone of event-driven automation.', bullets:['Event Bus: default (AWS events), custom, and partner buses','Rules: pattern-match events and route to targets','Targets: Lambda, SNS, SQS, Step Functions, SSM Automation, API Gateway','Schedule: cron or rate expressions for time-based rules','Archive & Replay: replay past events for debugging'], tip:'Standard pattern: Config Rule flags NON_COMPLIANT → EventBridge Rule matches event → SSM Automation document fixes the resource automatically.', tipType:'pro' },
+    ]
+  },
+  { id:2, title:'Reliability & Business Continuity', short:'Reliability', weight:'16%', services:'RTO/RPO · AWS Backup · Multi-AZ · DR Strategies · Route 53', color:'#14b8a6',
+    topics:[
+      { id:'2-1', title:'RTO & RPO', body:'Two metrics define disaster recovery. They are set by business stakeholders and drive every architectural decision.', bullets:['RTO (Recovery Time Objective): max time system can be DOWN','RPO (Recovery Point Objective): max DATA LOSS acceptable in time','RPO = 1 hour → backups must run at least every hour','RTO = 15 min → recovery must complete in under 15 minutes','Lower RTO/RPO = more complex architecture + higher cost'], tip:'Memory trick: RTO = Down Time (how long you\'re down). RPO = Data loss (last good backup). Down Time vs Data Point.', tipType:'tip' },
+      { id:'2-2', title:'DR Strategies', body:'Four strategies in order of cost and speed. Know them cold — they appear on almost every CloudOps exam.', bullets:['Backup & Restore: S3 backups, restore when needed. Hours. Cheapest.','Pilot Light: minimal core running in AWS, scale up on disaster. Minutes–hours.','Warm Standby: scaled-down but fully functional copy. Minutes. $$.','Multi-Site Active/Active: full capacity in multiple sites. Seconds. $$$$.','Choose the CHEAPEST strategy that still meets the RTO/RPO requirement.'], tip:'Exam questions ask for the most cost-effective strategy meeting given RTO/RPO. Don\'t over-engineer — match the requirement exactly.', tipType:'tip' },
+      { id:'2-3', title:'AWS Backup', body:'Centralized, policy-driven backup for EC2, RDS, EFS, DynamoDB, S3, and on-premises VMware.', bullets:['Backup Plan: schedule, retention, lifecycle, vault destination','Backup Vault: encrypted storage for recovery points (KMS)','Cross-Region Copy: replicate backups to another region for DR','Cross-Account Copy: additional protection in a separate account','Vault Lock (WORM): prevents deletion even by root — used for compliance'], tip:'Default Backup Vault CANNOT be deleted. Vault Lock = WORM protection — once locked, backups are immutable even for the root user.', tipType:'warn' },
+      { id:'2-4', title:'RDS Multi-AZ vs Read Replicas', body:'Two completely different features that solve different problems. Confusing them is a common exam mistake.', bullets:['Multi-AZ: synchronous standby, automatic failover ~1-2 min — HA only','Multi-AZ failover: DNS CNAME flips to standby — must use DNS endpoint','Read Replica: async copy for READ traffic ONLY, NOT automatic failover','Read Replica: can be manually promoted — not for HA','Multi-AZ DB Cluster: 2 readable standbys, sub-second failover'], tip:'Automatic failover = Multi-AZ. Read scaling = Read Replica. NEVER use a Read Replica for automatic HA failover — it doesn\'t work that way.', tipType:'warn' },
+    ]
+  },
+  { id:3, title:'Deployment, Provisioning & Automation', short:'Deployment', weight:'18%', services:'CloudFormation · Systems Manager · Elastic Beanstalk · OpsWorks', color:'#f59e0b',
+    topics:[
+      { id:'3-1', title:'AWS CloudFormation', body:'Infrastructure-as-code service. Define resources in JSON or YAML; CloudFormation provisions and manages them as stacks.', bullets:['Stack: collection of AWS resources managed as one unit','Change Set: preview changes BEFORE executing an update','Stack Policy: protect specific resources from accidental updates','Drift Detection: identify resources changed outside CloudFormation','StackSets: deploy across multiple accounts and/or regions'], tip:'ONLY the Resources section is required. Parameters, Mappings, Conditions, Outputs are all optional. Very popular exam question.', tipType:'warn' },
+      { id:'3-2', title:'AWS Systems Manager (SSM)', body:'Collection of tools for managing EC2 and on-premises servers at scale. One of the most heavily tested topics on SOA-C03.', bullets:['Session Manager: shell access, NO SSH keys, NO inbound ports, NO bastion host','Run Command: execute commands on many instances simultaneously','Patch Manager: automate OS patching with patch baselines','Parameter Store: config values (Standard free, SecureString KMS-encrypted)','Automation: multi-step runbooks for operational workflows','State Manager: enforce desired configuration state on schedule'], tip:'Session Manager is the exam\'s preferred SSH replacement. Requires: SSM Agent installed + IAM role with ssm:StartSession. Zero inbound SG rules needed.', tipType:'pro' },
+      { id:'3-3', title:'Deployment Strategies', body:'Each strategy has different trade-offs for downtime, rollback speed, and cost.', bullets:['All at Once: fastest, causes downtime, slow rollback','Rolling: batches, no full downtime, reduced capacity during deploy','Rolling + Batch: adds instances first, zero capacity loss','Immutable: new ASG with new instances, zero downtime, instant rollback','Blue/Green: parallel environment, swap via Route 53/ELB, instant rollback','Canary: route small % to new version first, then shift all traffic'], tip:'Zero downtime + instant rollback → Blue/Green or Immutable. Lowest cost → All at Once or Rolling. Match the given constraints.', tipType:'tip' },
+    ]
+  },
+  { id:4, title:'Security & Compliance', short:'Security', weight:'16%', services:'IAM · KMS · Secrets Manager · WAF · Shield · GuardDuty', color:'#ef4444',
+    topics:[
+      { id:'4-1', title:'IAM Policy Evaluation', body:'IAM evaluation is deterministic and follows a strict priority order.', bullets:['1. Explicit DENY always wins — any deny overrides any allow','2. Explicit ALLOW: action is allowed if found in any applicable policy','3. Default DENY: if no explicit allow, action is denied','Permission Boundary: sets MAXIMUM permissions — cannot grant beyond it','SCPs: org-level guardrails, restrict maximum permissions for accounts'], tip:'SCPs can only RESTRICT — they cannot grant permissions. Even if IAM allows it, an SCP can block it. Effective = intersection of SCP + IAM.', tipType:'warn' },
+      { id:'4-2', title:'KMS & Secrets Manager', body:'Data protection through encryption. Know when to use each service for the exam.', bullets:['KMS: manage encryption keys, every use logged in CloudTrail','Secrets Manager: store DB passwords/API keys with AUTO-ROTATION built in','Parameter Store Standard: free config, no rotation, not for secrets','Parameter Store SecureString: KMS-encrypted, no auto-rotation','Envelope encryption: KMS encrypts data key, data key encrypts data'], tip:'DB passwords needing auto-rotation → Secrets Manager (~$0.40/secret/month). Non-rotating config → Parameter Store. Tested very frequently.', tipType:'tip' },
+      { id:'4-3', title:'Threat Detection Services', body:'Multiple overlapping services, each with a specific scope and data source.', bullets:['GuardDuty: ML threat detection via VPC Flow Logs + CloudTrail + DNS','Security Hub: aggregates findings from GuardDuty, Inspector, Macie, Config','Macie: finds sensitive data (PII, credentials) in S3 using ML','Inspector: vulnerability scanning for EC2 + ECR container images','WAF: protects ALB/CloudFront/API Gateway from SQLi, XSS, custom rules','Shield Standard: free always-on DDoS for all AWS resources','Shield Advanced: $3K/month + 24/7 DRT + enhanced detection'], tip:'GuardDuty does NOT look inside application logs — it analyzes network and API metadata only. WAF handles app-level threats.', tipType:'tip' },
+    ]
+  },
+  { id:5, title:'Networking & Content Delivery', short:'Networking', weight:'18%', services:'VPC · Route 53 · CloudFront · ELB · Transit Gateway', color:'#6366f1',
+    topics:[
+      { id:'5-1', title:'VPC Fundamentals', body:'Your isolated network in AWS. Subnets, routing, and connectivity are foundational to every CloudOps task.', bullets:['Public Subnet: has route to Internet Gateway (IGW)','Private Subnet: no IGW route — uses NAT Gateway for outbound internet','Security Groups: stateful, instance-level, allow rules only','NACLs: stateless, subnet-level, allow AND deny, evaluated in order','VPC Peering: private connectivity — NOT transitive (A→B, B→C ≠ A→C)','Transit Gateway: hub-and-spoke for many VPCs and on-prem networks'], tip:'Security Groups are STATEFUL (return traffic auto-allowed). NACLs are STATELESS (must explicitly allow both directions). Mixing them up = wrong answer.', tipType:'warn' },
+      { id:'5-2', title:'Load Balancers', body:'Two main types to know cold: ALB (Layer 7) and NLB (Layer 4).', bullets:['ALB (L7): HTTP/HTTPS, path/host routing, Lambda targets','NLB (L4): TCP/UDP, ultra-low latency, static Elastic IPs, preserves source IP','ALB replaces source IP with its own — NLB preserves real client IP','GWLB (L3): transparent bump-in-the-wire for security appliances','Classic LB: legacy only — never use for new designs'], tip:'NLB preserves client source IP. ALB replaces it. If app needs real client IPs without X-Forwarded-For processing, use NLB.', tipType:'tip' },
+      { id:'5-3', title:'Hybrid Connectivity', body:'Connecting on-premises to AWS. Know the trade-offs between VPN and Direct Connect.', bullets:['Site-to-Site VPN: IPSec tunnel over internet, fast setup, max ~1.25 Gbps','Direct Connect: dedicated private fiber, 1-100 Gbps, weeks to provision','DX does NOT encrypt by default — add VPN layer for encryption','Direct Connect + VPN: encrypted tunnel over DX — max security + reliability','Transit Gateway + VPN: attach multiple VPN connections centrally'], tip:'Direct Connect is PRIVATE but NOT encrypted. For encryption over DX, you need Direct Connect + VPN overlay on top.', tipType:'warn' },
+    ]
+  },
+  { id:6, title:'Cost & Performance Optimization', short:'Cost & Perf', weight:'12%', services:'Cost Explorer · Trusted Advisor · Compute Optimizer · Savings Plans', color:'#22c55e',
+    topics:[
+      { id:'6-1', title:'Cost Management Tools', body:'Multiple tools to monitor, analyze, and reduce costs. Know when to use each.', bullets:['Cost Explorer: visualize spend, forecast, RI/SP recommendations','AWS Budgets: alerts when cost/usage/RI/SP exceeds threshold','Cost & Usage Report: most granular (line-item, hourly), delivered to S3','Trusted Advisor: best practice checks — Cost, Security, Performance, Limits','Compute Optimizer: ML right-sizing for EC2, Lambda, EBS, ECS'], tip:'CUR is the MOST granular. Cost Explorer is for visualization. Budgets is for alerting. Know which to use for each task.', tipType:'tip' },
+      { id:'6-2', title:'Pricing Models', body:'Choosing the right model can reduce costs by up to 90%. Match model to workload.', bullets:['On-Demand: pay per hour/second, no commitment, most expensive','Reserved Instances: 1 or 3-year commitment, up to 72% discount','Savings Plans: flexible $/hr commitment, up to 66%, more flex than RIs','Spot Instances: up to 90% discount, 2-min interruption notice — fault-tolerant only','Dedicated Hosts: physical server for compliance/licensing requirements'], tip:'Spot Instances = discount airline seat. Can be bumped with 2 min notice. Use for batch/CI/stateless. NEVER for databases or stateful apps.', tipType:'warn' },
+    ]
+  },
+];
+
+const FLASHCARDS = [
+  {id:'fc-1-1',d:1,term:'CloudWatch Alarm States',def:'OK (within threshold) → ALARM (breached, triggers actions) → INSUFFICIENT_DATA (not enough data points, common at startup).'},
+  {id:'fc-1-2',d:1,term:'CloudWatch Agent',def:'Must be MANUALLY installed on EC2 to collect memory, disk, and custom metrics. CPU, network, status checks work WITHOUT the agent.'},
+  {id:'fc-1-3',d:1,term:'CloudWatch Logs Insights',def:'Interactive SQL-like query engine for CloudWatch Log Groups. Supports aggregation, filtering, visualization across multiple log groups.'},
+  {id:'fc-1-4',d:1,term:'CloudTrail vs Config',def:'CloudTrail: WHO made API calls (activity log). Config: WHAT changed in resource configurations over time (compliance & drift). Use together for full coverage.'},
+  {id:'fc-1-5',d:1,term:'Config Remediation',def:'When a Config Rule flags NON_COMPLIANT, an SSM Automation document can be triggered automatically to remediate the resource.'},
+  {id:'fc-1-6',d:1,term:'EventBridge Rule',def:'Pattern-matches events from an event bus and routes to targets: Lambda, SNS, SQS, SSM Automation, Step Functions, API Gateway, and more.'},
+  {id:'fc-1-7',d:1,term:'Composite Alarm',def:'Combines multiple CloudWatch alarms with AND/OR logic. Reduces noise by only alerting when a combination of conditions is true.'},
+  {id:'fc-1-8',d:1,term:'Metric Filter',def:'Extracts metric data from CloudWatch Log events matching a pattern. Used to create custom metrics from app logs (e.g. error count per minute).'},
+  {id:'fc-2-1',d:2,term:'RTO',def:'Recovery Time Objective — max acceptable time a system can be DOWN after a disaster. Set by business. Drives architecture choices (how fast must we recover?).'},
+  {id:'fc-2-2',d:2,term:'RPO',def:'Recovery Point Objective — max acceptable DATA LOSS in time. Determines backup frequency. Set by business. (How much data can we afford to lose?)'},
+  {id:'fc-2-3',d:2,term:'Pilot Light DR',def:'A minimal core of infrastructure runs continuously in AWS. Scale it up when disaster strikes. RTO: minutes to hours. Cheaper than Warm Standby.'},
+  {id:'fc-2-4',d:2,term:'RDS Multi-AZ',def:'Synchronous replication to standby in another AZ. Automatic failover ~1-2 minutes. DNS CNAME flips to standby. NOT for read scaling.'},
+  {id:'fc-2-5',d:2,term:'RDS Read Replica',def:'Asynchronous copy for READ traffic ONLY. Can be in same AZ, different AZ, or different region. MANUALLY promoted — not automatic failover.'},
+  {id:'fc-2-6',d:2,term:'Backup Vault Lock',def:'WORM (Write Once Read Many) for Backup Vaults. Once locked, backups cannot be deleted — even by root. Compliance requirement tool.'},
+  {id:'fc-2-7',d:2,term:'S3 Cross-Region Replication',def:'Async replication of objects to bucket in another region. Requires versioning on BOTH source and destination buckets.'},
+  {id:'fc-3-1',d:3,term:'CloudFormation Required Section',def:'ONLY the Resources section is required. Parameters, Mappings, Conditions, Outputs are all optional. This is a very popular exam question.'},
+  {id:'fc-3-2',d:3,term:'CloudFormation Change Set',def:'Preview what changes will be made BEFORE executing the update. Shows which resources will be added, modified, or replaced. Does NOT auto-execute.'},
+  {id:'fc-3-3',d:3,term:'CloudFormation Drift',def:'Identifies resources changed OUTSIDE of CloudFormation (via console or CLI). Detection must be manually triggered or scheduled — not automatic.'},
+  {id:'fc-3-4',d:3,term:'SSM Session Manager',def:'Shell access to EC2/on-prem with NO open inbound ports, NO SSH keys, NO bastion host. Requires SSM Agent + IAM role with ssm:StartSession.'},
+  {id:'fc-3-5',d:3,term:'SSM Parameter Store vs Secrets Manager',def:'Parameter Store: config values, free tier, no auto-rotation. Secrets Manager: secrets with BUILT-IN auto-rotation, ~$0.40/secret/month.'},
+  {id:'fc-3-6',d:3,term:'Blue/Green Deployment',def:'Deploy to parallel environment (green), test, then shift traffic from blue to green via Route 53 or ELB. Instant rollback by shifting back.'},
+  {id:'fc-3-7',d:3,term:'Immutable Deployment',def:'Launch ALL new instances in a new Auto Scaling Group. Zero downtime. Instant rollback by terminating new ASG. Temporarily doubles cost.'},
+  {id:'fc-4-1',d:4,term:'IAM Policy Evaluation Order',def:'Explicit DENY always wins → Explicit ALLOW → Default DENY. Any deny anywhere = denied. Cannot be overridden by another allow.'},
+  {id:'fc-4-2',d:4,term:'IAM Permission Boundary',def:'Defines the MAXIMUM permissions an IAM entity can have. Does NOT grant permissions itself — it only LIMITS what the attached policy can grant.'},
+  {id:'fc-4-3',d:4,term:'Service Control Policy (SCP)',def:'AWS Organizations guardrails. Maximum permissions for all accounts in an OU. SCPs can only RESTRICT — they cannot grant permissions.'},
+  {id:'fc-4-4',d:4,term:'AWS KMS CMK',def:'Customer Managed Key in KMS. Encrypts/decrypts data. Every cryptographic operation is logged in CloudTrail. Yearly rotation is a best practice.'},
+  {id:'fc-4-5',d:4,term:'Amazon GuardDuty',def:'ML-powered threat detection. Analyzes VPC Flow Logs, CloudTrail, and DNS logs. No agents needed. Findings route via EventBridge for automation.'},
+  {id:'fc-4-6',d:4,term:'AWS WAF',def:'Web Application Firewall for ALB, CloudFront, and API Gateway. Protects against SQLi, XSS, IP rate limiting, and custom rules via Web ACLs.'},
+  {id:'fc-4-7',d:4,term:'Shield Standard vs Advanced',def:'Standard: free, automatic, always-on DDoS for all AWS. Advanced: $3K/month, 24/7 DRT access, enhanced detection and WAF fee waiver.'},
+  {id:'fc-5-1',d:5,term:'Security Group vs NACL',def:'SG: stateful (return auto-allowed), instance-level, allow only. NACL: stateless (both directions needed), subnet-level, allow AND deny.'},
+  {id:'fc-5-2',d:5,term:'NAT Gateway',def:'Allows private subnet instances to reach internet (outbound only). Managed, HA within AZ. Must be placed in a PUBLIC subnet. Charged per GB.'},
+  {id:'fc-5-3',d:5,term:'VPC Peering',def:'Private connectivity between two VPCs. NOT transitive — A→B and B→C does NOT give A→C. Works across accounts and regions.'},
+  {id:'fc-5-4',d:5,term:'Transit Gateway',def:'Hub-and-spoke network transit hub. Connects VPCs, VPNs, and Direct Connect centrally. Supports transitive routing unlike VPC Peering.'},
+  {id:'fc-5-5',d:5,term:'ALB vs NLB',def:'ALB: Layer 7 (HTTP/S), path/host routing, replaces source IP. NLB: Layer 4 (TCP/UDP), ultra-low latency, static EIPs, preserves source IP.'},
+  {id:'fc-5-6',d:5,term:'Direct Connect',def:'Dedicated private fiber connection to AWS. 1-100 Gbps. Does NOT encrypt traffic by default. Takes weeks to provision. Add VPN for encryption.'},
+  {id:'fc-6-1',d:6,term:'Savings Plans vs Reserved Instances',def:'Both offer discounts for commitment. Savings Plans are more flexible (apply across instance types/regions). RIs are specific to instance type/AZ/region.'},
+  {id:'fc-6-2',d:6,term:'Spot Instances',def:'Up to 90% discount. Can be interrupted with 2-minute notice. Use for: batch, CI/CD, stateless workers. NOT for: databases, stateful apps.'},
+  {id:'fc-6-3',d:6,term:'Compute Optimizer',def:'ML right-sizing recommendations for EC2, Lambda, EBS, ECS. Based on 14 days of actual utilization. Identifies over-provisioned resources.'},
+  {id:'fc-6-4',d:6,term:'Trusted Advisor',def:'Best practice checks: Cost, Security, Performance, Fault Tolerance, Service Limits. Full access requires Business or Enterprise support plan.'},
+  {id:'fc-6-5',d:6,term:'S3 Intelligent-Tiering',def:'Auto-moves objects between access tiers based on usage patterns. No retrieval fees. Best for data with unknown or changing access patterns.'},
+  {id:'fc-6-6',d:6,term:'AWS Cost & Usage Report',def:'Most granular billing data — line-item level, hourly. Delivered to S3 as CSV. Can be queried with Athena. Used for detailed cost analysis.'},
+];
+
+const QUIZ = [
+  {id:'q1',d:1,q:'You need to collect memory utilization from 50 EC2 instances and alert when average memory exceeds 85%. What must you do FIRST?',opts:['Enable detailed monitoring on the EC2 instances','Install the CloudWatch Agent on each EC2 instance','Create a CloudWatch Logs subscription filter','Configure VPC Flow Logs to capture memory data'],correct:1,explain:'Memory metrics are NOT available by default. You must install the CloudWatch Agent. Detailed monitoring only increases frequency of default metrics — it doesn\'t add memory.'},
+  {id:'q2',d:1,q:'An audit requires you to determine who deleted an S3 bucket last Thursday and from which IP address. Which service provides this?',opts:['AWS Config — resource configuration timeline','VPC Flow Logs — network traffic analysis','AWS CloudTrail — API call history','CloudWatch Logs — application log storage'],correct:2,explain:'CloudTrail records API calls including DeleteBucket, the IAM identity, source IP, and timestamp. Config shows the bucket was deleted but not WHO deleted it.'},
+  {id:'q3',d:1,q:'A Config Rule flags EC2 instances as NON_COMPLIANT because they lack detailed monitoring. You want automatic remediation. What is the correct approach?',opts:['Config Rule → SNS Topic → Email to admin','Config Rule → SSM Automation (AWS-EnableEC2DetailedMonitoring)','Config Rule → Lambda → CloudWatch alarm creation','CloudTrail → EventBridge → SNS notification'],correct:1,explain:'Config Rules support automatic remediation via SSM Automation documents. The AWS-EnableEC2DetailedMonitoring document enables monitoring automatically on non-compliant instances.'},
+  {id:'q4',d:2,q:'A company\'s RTO is 4 hours and RPO is 1 hour. They want the MOST COST-EFFECTIVE DR solution.',opts:['Multi-Site Active/Active across two regions','Warm Standby with a scaled-down replica','Backup & Restore with hourly S3 backups and documented restore runbook','Pilot Light with core services running'],correct:2,explain:'RTO of 4 hours and RPO of 1 hour are relaxed requirements. Backup & Restore (hourly backups + 4-hour restore) satisfies both at the lowest cost. Other strategies are more expensive than necessary.'},
+  {id:'q5',d:2,q:'Your RDS Multi-AZ instance failed over at 2AM. Application servers still cannot connect after failover. What is the MOST LIKELY cause?',opts:['Database password was auto-rotated during failover','Application is using the instance endpoint instead of the DNS endpoint','New primary is in a different region','Multi-AZ requires manual DNS updates'],correct:1,explain:'RDS Multi-AZ failover flips the CNAME of the RDS DNS endpoint. If your app hardcodes the IP or uses the instance-specific endpoint, it won\'t pick up the new primary. Always use the RDS DNS endpoint.'},
+  {id:'q6',d:3,q:'Which sections are REQUIRED in an AWS CloudFormation template?',opts:['AWSTemplateFormatVersion, Resources, and Outputs','Resources only','Parameters, Resources, and Outputs','AWSTemplateFormatVersion and Resources'],correct:1,explain:'Only Resources is required. A valid CloudFormation template can consist of just a Resources section. All other sections are optional.'},
+  {id:'q7',d:3,q:'You need to run a shell command on 300 EC2 instances across 3 regions simultaneously without opening any inbound ports.',opts:['SSM Session Manager — start sessions individually','SSM Run Command with AWS-RunShellScript document','SSM State Manager with a custom association','SSM Automation with a multi-instance runbook'],correct:1,explain:'SSM Run Command executes commands on multiple instances simultaneously without open inbound ports or SSH keys. Target by ID, tag, or resource group. Results logged to CloudWatch or S3.'},
+  {id:'q8',d:3,q:'Your team needs zero downtime with the ability to rollback within 30 seconds if errors are detected. Which strategy best fits?',opts:['Rolling deployment with 20% batches','All-at-once with a backup AMI','Blue/Green deployment with Route 53 weighted routing','Rolling with additional batch'],correct:2,explain:'Blue/Green runs parallel environments. Traffic shift via Route 53 weighted routing or ELB target group swap. Rollback is near-instant — shift all traffic back to blue.'},
+  {id:'q9',d:4,q:'An IAM policy grants s3:PutObject. An SCP denies s3:PutObject for the account. A user tries to upload a file. What happens?',opts:['Upload succeeds because IAM policy allows it','Upload is denied because the SCP restricts it','Upload succeeds because IAM overrides SCPs','Result depends on whether user is an administrator'],correct:1,explain:'SCPs set maximum permissions for an account. Even if IAM allows an action, an SCP restriction will deny it. Effective permissions = intersection of SCPs and IAM policies.'},
+  {id:'q10',d:4,q:'GuardDuty fires: UnauthorizedAccess:IAMUser/MaliciousIPCaller. What should be your FIRST action?',opts:['Delete the IAM user and create a new one','Immediately disable/deactivate the compromised IAM user\'s access keys','Enable AWS WAF to block the malicious IP','Review the finding in Security Hub before acting'],correct:1,explain:'First: stop the bleeding — disable compromised credentials to prevent further unauthorized actions. Then investigate scope (CloudTrail), assess damage (Config), and notify stakeholders. Deleting destroys the audit trail.'},
+  {id:'q11',d:5,q:'Security team adds an inbound HTTPS allow rule to a Security Group. Do they also need an outbound rule for the response traffic?',opts:['Yes — security groups require explicit rules for both directions','No — security groups are stateful, return traffic is automatically allowed','Yes — only NACLs are stateful','It depends on whether the instance is in a public or private subnet'],correct:1,explain:'Security Groups are STATEFUL. When you allow inbound traffic, return/response traffic is automatically allowed. NACLs are STATELESS and require explicit rules for both directions.'},
+  {id:'q12',d:5,q:'You have 15 VPCs that need full mesh connectivity. Managing 105 peering connections is too complex. What is the AWS solution?',opts:['Create a hub VPC with peering in a star topology','Use AWS Transit Gateway as a central routing hub','Use VPN connections between each VPC pair','Deploy a network appliance in each VPC'],correct:1,explain:'Transit Gateway supports transitive routing. Instead of n*(n-1)/2 connections (105 for 15 VPCs), you need only 15 TGW attachments. VPC Peering is NOT transitive — a star hub VPC won\'t give full mesh.'},
+  {id:'q13',d:6,q:'A company runs batch jobs for 4 hours nightly that can tolerate interruptions with checkpointing. Which EC2 pricing minimizes cost?',opts:['On-Demand with detailed billing','Reserved Instances with 1-year commitment','Spot Instances with checkpointing','Dedicated Hosts'],correct:2,explain:'Spot Instances offer up to 90% discount and are ideal for fault-tolerant batch workloads. With checkpointing, jobs resume after interruption. RIs are wasted during the day, making them less efficient.'},
+  {id:'q14',d:6,q:'Compute Optimizer recommends downsizing 50 production EC2 instances. What is MOST IMPORTANT to verify before making changes?',opts:['AWS account has sufficient Savings Plan coverage','CloudWatch detailed monitoring is enabled','Recommendations are based on sufficient data and the workload is not cyclical (e.g. monthly spikes)','All instances have SSM Agent installed'],correct:2,explain:'Compute Optimizer uses 14 days of data by default. If workload has monthly billing cycles or seasonal spikes, the window may miss peak load. Always verify utilization data window and check for cyclical patterns before downsizing production.'},
+];
+
+const DOMAIN_COLORS = {1:'#3b82f6',2:'#14b8a6',3:'#f59e0b',4:'#ef4444',5:'#6366f1',6:'#22c55e'};
+
+/* ═══════════════════════════════════════════════════
+   STORAGE
+═══════════════════════════════════════════════════ */
+const KEY = 'soa03_v2';
+let state = {
+  fcProgress: {}, // id → 'known'|'learning'
+  sessions: [],
+  quizAttempts: [],
+  domainNotes: {},
+};
+function loadState() {
+  try { const s = localStorage.getItem(KEY); if (s) state = JSON.parse(s); } catch(e) {}
+}
+function saveState() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+}
+loadState();
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+let currentTab = 'home';
+function goTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  currentTab = tab;
+  if (tab === 'home')  renderHome();
+  if (tab === 'study') renderStudy();
+  if (tab === 'flash') renderFlash();
+  if (tab === 'quiz')  renderQuizSetup();
+  if (tab === 'track') renderTracker();
+}
+
+/* ═══════════════════════════════════════════════════
+   HOME
+═══════════════════════════════════════════════════ */
+function renderHome() {
+  const totalCards = FLASHCARDS.length;
+  const known = Object.values(state.fcProgress).filter(v=>v==='known').length;
+  const attempts = state.quizAttempts;
+  const avg = attempts.length ? Math.round(attempts.reduce((a,q)=>a+(q.score/q.total)*100,0)/attempts.length) : null;
+
+  document.getElementById('home-sessions').textContent = state.sessions.length;
+  document.getElementById('home-known').textContent = known + '/' + totalCards;
+  document.getElementById('home-quiz').textContent = avg !== null ? avg + '%' : '—';
+  if (avg !== null) {
+    document.getElementById('home-quiz').style.color = avg >= 72 ? 'var(--green)' : 'var(--amber)';
+  }
+
+  const barsEl = document.getElementById('home-domain-bars');
+  barsEl.innerHTML = DOMAINS.map(d => {
+    const dc = d.cards || FLASHCARDS.filter(f=>f.d===d.id);
+    const k = dc.filter(f=>(state.fcProgress[f.id]||'unseen')==='known').length;
+    const pct = dc.length ? Math.round(k/dc.length*100) : 0;
+    return `
+      <div class="domain-row">
+        <div class="domain-dot" style="background:${d.color}"></div>
+        <div class="domain-name">${d.short}</div>
+        <div style="flex:1;margin:0 10px"><div class="pbar"><div class="pbar-fill" style="background:${d.color};width:${pct}%"></div></div></div>
+        <div class="domain-pct">${pct}%</div>
+        <div class="badge" style="background:${d.color}22;color:${d.color};font-size:9px;margin-left:4px">${d.weight}</div>
+      </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   STUDY
+═══════════════════════════════════════════════════ */
+function renderStudy() {
+  const el = document.getElementById('domain-cards-list');
+  el.innerHTML = DOMAINS.map(d => `
+    <div class="domain-card-item" onclick="openDomain(${d.id})">
+      <div class="domain-card-grad" style="background:linear-gradient(135deg,${d.color},${d.color}99)">
+        <div class="domain-card-num">Domain ${d.id} · ${d.weight}</div>
+        <div class="domain-card-title">${d.title}</div>
+        <div class="domain-card-services">${d.services}</div>
+        <div class="domain-card-footer">
+          <span class="domain-card-topics">${d.topics.length} topics</span>
+          <span style="color:rgba(255,255,255,.7);font-size:18px">›</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+let activeDomainId = null;
+function openDomain(id) {
+  const d = DOMAINS.find(x=>x.id===id);
+  activeDomainId = id;
+  document.getElementById('panel-domain-label').textContent = `Domain ${d.id} · ${d.weight}`;
+  document.getElementById('panel-domain-label').style.color = d.color;
+  document.getElementById('panel-domain-title').textContent = d.title;
+  document.getElementById('panel-domain-title').style.color = d.color;
+
+  const notes = state.domainNotes[id] || '';
+  const notesBtn = document.getElementById('panel-notes-btn');
+  const notesPreview = document.getElementById('panel-notes-preview');
+  notesBtn.style.borderColor = d.color;
+  notesBtn.querySelector('span').style.color = d.color;
+  document.getElementById('panel-notes-btn-text').textContent = notes ? 'View / Edit My Notes' : 'Add My Notes';
+  if (notes) {
+    notesPreview.style.display = 'block';
+    notesPreview.innerHTML = `<div class="card" style="background:var(--dark3);font-size:13px;color:var(--text2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${notes}</div>`;
+  } else {
+    notesPreview.style.display = 'none';
+  }
+
+  const topicsEl = document.getElementById('panel-topics-list');
+  topicsEl.innerHTML = d.topics.map(t => `
+    <div class="topic-row" onclick="openTopic('${t.id}')">
+      <div class="topic-accent" style="background:${d.color}"></div>
+      <div>
+        <div class="topic-name">${t.title}</div>
+        <div class="topic-preview">${t.body.substring(0,70)}…</div>
+      </div>
+      <div class="topic-arrow">›</div>
+    </div>`).join('');
+
+  openPanel('domain');
+}
+
+function openTopic(tid) {
+  const topic = DOMAINS.flatMap(d=>d.topics).find(t=>t.id===tid);
+  const d = DOMAINS.find(x=>x.topics.some(t=>t.id===tid));
+  document.getElementById('panel-topic-title').textContent = topic.title;
+
+  const tipHtml = topic.tip ? `
+    <div class="tip-box ${topic.tipType||'tip'}">
+      <div class="tip-label">${topic.tipType==='warn'?'⚠️ WATCH OUT':topic.tipType==='pro'?'⭐ PRO TIP':'💡 EXAM TIP'}</div>
+      <div class="tip-text">${topic.tip}</div>
+    </div>` : '';
+
+  document.getElementById('panel-topic-body').innerHTML = `
+    <p class="topic-body-text">${topic.body}</p>
+    ${topic.bullets.map(b=>`<div class="bullet-item"><div class="bullet-dot" style="background:${d.color}"></div><div class="bullet-text">${b}</div></div>`).join('')}
+    ${tipHtml}
+    <div style="height:32px"></div>`;
+
+  openPanel('topic');
+}
+
+/* ═══════════════════════════════════════════════════
+   NOTES
+═══════════════════════════════════════════════════ */
+function openNotesForDomain() {
+  document.getElementById('notes-textarea').value = state.domainNotes[activeDomainId] || '';
+  openPanel('notes');
+}
+function saveNotes() {
+  state.domainNotes[activeDomainId] = document.getElementById('notes-textarea').value;
+  saveState();
+  closePanel('notes');
+  openDomain(activeDomainId); // refresh panel
+}
+
+/* ═══════════════════════════════════════════════════
+   PANEL SYSTEM
+═══════════════════════════════════════════════════ */
+function openPanel(name) {
+  document.getElementById(name+'-overlay').classList.add('open');
+  document.getElementById(name+'-panel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closePanel(name) {
+  document.getElementById(name+'-overlay').classList.remove('open');
+  document.getElementById(name+'-panel').classList.remove('open');
+  if (!document.querySelector('.panel.open')) document.body.style.overflow = '';
+}
+
+/* ═══════════════════════════════════════════════════
+   FLASHCARDS
+═══════════════════════════════════════════════════ */
+let flashDomain = null, flashStatus = 'all';
+function renderFlash() {
+  // Domain filter pills
+  const dfEl = document.getElementById('flash-domain-filter');
+  dfEl.innerHTML = `<div class="filter-pill ${flashDomain===null?'active':''}" onclick="setFlashDomain(null)">All</div>` +
+    DOMAINS.map(d=>`<div class="filter-pill ${flashDomain===d.id?'active':''}" style="${flashDomain===d.id?'border-color:'+d.color+';background:'+d.color+'22;color:'+d.color:''}" onclick="setFlashDomain(${d.id})">${d.short}</div>`).join('');
+
+  // Stats
+  const known = Object.values(state.fcProgress).filter(v=>v==='known').length;
+  const learning = Object.values(state.fcProgress).filter(v=>v==='learning').length;
+  const unseen = FLASHCARDS.length - known - learning;
+  document.getElementById('fs-known').textContent = known;
+  document.getElementById('fs-learning').textContent = learning;
+  document.getElementById('fs-unseen').textContent = unseen;
+
+  // Filtered cards
+  const filtered = getFilteredCards();
+  document.getElementById('drill-start-btn').textContent = `Drill ${filtered.length} Card${filtered.length!==1?'s':''}`;
+  document.getElementById('drill-start-btn').disabled = filtered.length === 0;
+
+  const listEl = document.getElementById('flash-list');
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="empty-state"><div class="empty-emoji">🃏</div><div class="empty-title">No cards match</div><div class="empty-sub">Try changing the filter</div></div>';
+    return;
+  }
+  listEl.innerHTML = filtered.map(card => {
+    const status = state.fcProgress[card.id] || 'unseen';
+    const dc = DOMAIN_COLORS[card.d];
+    const badge = status==='known'
+      ? `<span class="badge" style="background:var(--green-bg);color:var(--green)">✓</span>`
+      : status==='learning'
+        ? `<span class="badge" style="background:var(--amber-bg);color:var(--amber)">↻</span>`
+        : `<span class="badge" style="background:var(--dark3);color:var(--text3)">●</span>`;
+    return `<div class="flash-item">
+      <div class="flash-item-accent" style="background:${dc}"></div>
+      <div style="flex:1">
+        <div class="flash-item-term">${card.term}</div>
+        <div class="flash-item-def">${card.def}</div>
+      </div>
+      <div class="flash-status">${badge}</div>
+    </div>`;
+  }).join('');
+}
+function getFilteredCards() {
+  return FLASHCARDS.filter(c => {
+    if (flashDomain !== null && c.d !== flashDomain) return false;
+    const s = state.fcProgress[c.id] || 'unseen';
+    if (flashStatus === 'learning') return s === 'learning';
+    if (flashStatus === 'unseen')   return s === 'unseen';
+    return true;
+  });
+}
+function setFlashDomain(id) { flashDomain = id; renderFlash(); }
+function setFlashStatus(s) {
+  flashStatus = s;
+  document.querySelectorAll('#flash-status-filter .filter-pill').forEach(p => p.classList.toggle('active', p.dataset.status === s));
+  renderFlash();
+}
+
+/* ─── Drill Mode ─────────────────────────────────── */
+let drillQueue = [], drillIdx = 0, cardFlipped = false;
+function startDrill() {
+  drillQueue = [...getFilteredCards()];
+  if (!drillQueue.length) return;
+  drillIdx = 0;
+  document.getElementById('drill-screen').classList.add('open');
+  document.getElementById('drill-complete').style.display = 'none';
+  document.getElementById('drill-card-area').style.display = 'flex';
+  document.getElementById('drill-actions').style.display = 'none';
+  document.getElementById('drill-skip').style.display = 'block';
+  showDrillCard();
+}
+function showDrillCard() {
+  if (drillIdx >= drillQueue.length) { showDrillComplete(); return; }
+  const card = drillQueue[drillIdx];
+  const dc = DOMAIN_COLORS[card.d];
+  cardFlipped = false;
+  const flipper = document.getElementById('card-flipper');
+  flipper.classList.remove('flipped');
+  document.getElementById('card-front').style.borderTopColor = dc;
+  document.getElementById('card-back').style.borderTopColor = dc;
+  document.getElementById('card-term-text').textContent = card.term;
+  document.getElementById('card-def-text').textContent = card.def;
+  document.getElementById('drill-hint').textContent = 'Tap card to reveal definition';
+  document.getElementById('drill-actions').style.display = 'none';
+  document.getElementById('drill-skip').style.display = 'block';
+  const pct = drillIdx / drillQueue.length * 100;
+  document.getElementById('drill-pbar').style.width = pct + '%';
+  document.getElementById('drill-counter').textContent = (drillIdx+1) + ' / ' + drillQueue.length;
+}
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  document.getElementById('card-flipper').classList.toggle('flipped', cardFlipped);
+  document.getElementById('drill-hint').textContent = cardFlipped ? 'Tap card to see term' : 'Tap card to reveal definition';
+  if (cardFlipped) {
+    document.getElementById('drill-actions').style.display = 'grid';
+    document.getElementById('drill-skip').style.display = 'none';
+  }
+}
+function markCard(status) {
+  const card = drillQueue[drillIdx];
+  state.fcProgress[card.id] = status;
+  saveState();
+  drillIdx++;
+  showDrillCard();
+}
+function skipCard() { drillIdx++; showDrillCard(); }
+function showDrillComplete() {
+  document.getElementById('drill-card-area').style.display = 'none';
+  document.getElementById('drill-actions').style.display = 'none';
+  document.getElementById('drill-skip').style.display = 'none';
+  document.getElementById('drill-complete').style.display = 'flex';
+  const known = drillQueue.filter(c=>(state.fcProgress[c.id]||'unseen')==='known').length;
+  const pct = Math.round(known/drillQueue.length*100);
+  document.getElementById('drill-complete-text').textContent = `${known} / ${drillQueue.length} marked as Known`;
+  document.getElementById('drill-complete-bar').style.width = pct + '%';
+  renderFlash();
+}
+function restartDrill() {
+  document.getElementById('drill-complete').style.display = 'none';
+  document.getElementById('drill-card-area').style.display = 'flex';
+  drillIdx = 0;
+  showDrillCard();
+}
+function closeDrill() {
+  document.getElementById('drill-screen').classList.remove('open');
+  renderFlash();
+}
+
+/* ═══════════════════════════════════════════════════
+   QUIZ
+═══════════════════════════════════════════════════ */
+let quizDomain = null, activeQuestions = [], quizIdx = 0, quizAnswers = [];
+function renderQuizSetup() {
+  const attempts = state.quizAttempts;
+  const statsEl = document.getElementById('quiz-past-stats');
+  if (attempts.length) {
+    const avg = Math.round(attempts.reduce((a,q)=>a+(q.score/q.total)*100,0)/attempts.length);
+    const best = Math.max(...attempts.map(q=>Math.round(q.score/q.total*100)));
+    statsEl.style.display = 'block';
+    document.getElementById('quiz-stat-grid').innerHTML = `
+      <div class="stat-card"><div class="stat-val" style="color:${avg>=72?'var(--green)':'var(--amber)'}">${avg}%</div><div class="stat-label">Avg Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--d1)">${best}%</div><div class="stat-label">Best</div></div>
+      <div class="stat-card"><div class="stat-val">${attempts.length}</div><div class="stat-label">Attempts</div></div>`;
+  } else { statsEl.style.display = 'none'; }
+
+  const filterEl = document.getElementById('quiz-domain-filter');
+  filterEl.innerHTML = `
+    <div class="domain-filter-row ${quizDomain===null?'selected':''}" onclick="setQuizDomain(null)">
+      <div class="domain-filter-name">All Domains</div>
+      <div class="domain-filter-count">${QUIZ.length}q</div>
+      ${quizDomain===null?'<div class="domain-filter-check">✓</div>':''}
+    </div>` +
+    DOMAINS.map(d => {
+      const cnt = QUIZ.filter(q=>q.d===d.id).length;
+      return `<div class="domain-filter-row ${quizDomain===d.id?'selected':''}" onclick="setQuizDomain(${d.id})">
+        <div class="domain-dot" style="background:${d.color}"></div>
+        <div style="flex:1"><div class="domain-filter-name">${d.short}</div></div>
+        <div class="domain-filter-count">${cnt}q</div>
+        ${quizDomain===d.id?'<div class="domain-filter-check">✓</div>':''}
+      </div>`;
+    }).join('');
+
+  const cnt = quizDomain ? QUIZ.filter(q=>q.d===quizDomain).length : QUIZ.length;
+  document.getElementById('quiz-start-btn').textContent = `Start Quiz — ${cnt} Questions`;
+}
+function setQuizDomain(id) { quizDomain = id; renderQuizSetup(); }
+
+function startQuiz() {
+  activeQuestions = quizDomain ? QUIZ.filter(q=>q.d===quizDomain) : QUIZ;
+  quizIdx = 0; quizAnswers = [];
+  document.getElementById('quiz-screen').classList.add('open');
+  renderQuizQuestion();
+}
+function renderQuizQuestion() {
+  if (quizIdx >= activeQuestions.length) { showQuizResults(); return; }
+  const q = activeQuestions[quizIdx];
+  const dc = DOMAIN_COLORS[q.d];
+  const pct = quizIdx/activeQuestions.length*100;
+  document.getElementById('quiz-pbar').style.width = pct+'%';
+  document.getElementById('quiz-counter').textContent = (quizIdx+1)+' / '+activeQuestions.length;
+  const scroll = document.getElementById('quiz-q-scroll');
+  scroll.innerHTML = `
+    <span class="badge" style="background:${dc}22;color:${dc};margin-bottom:14px;display:inline-flex">Domain ${q.d}</span>
+    <div class="quiz-q-text">${q.q}</div>
+    ${q.opts.map((o,i)=>`
+      <div class="quiz-option" id="opt-${i}" onclick="chooseOption(${i})">
+        <div class="option-letter">${String.fromCharCode(65+i)}</div>
+        <div class="option-text">${o}</div>
+      </div>`).join('')}
+    <div id="quiz-explain-wrap" style="display:none">
+      <div class="quiz-explain-toggle" onclick="toggleExplain()">
+        <span id="explain-arrow">▼</span> Show Explanation
+      </div>
+      <div id="quiz-explain-box" class="quiz-explain" style="display:none">
+        <div class="quiz-explain-label">💡 Explanation</div>
+        <div class="quiz-explain-text">${q.explain}</div>
+      </div>
+      <button class="btn btn-primary btn-block" id="quiz-next-btn" onclick="nextQuestion()" style="margin-top:4px">${quizIdx===activeQuestions.length-1?'See Results':'Next →'}</button>
+    </div>`;
+  scroll.scrollTop = 0;
+}
+let explainOpen = false;
+function toggleExplain() {
+  explainOpen = !explainOpen;
+  document.getElementById('quiz-explain-box').style.display = explainOpen ? 'block' : 'none';
+  document.getElementById('explain-arrow').textContent = explainOpen ? '▲' : '▼';
+}
+function chooseOption(i) {
+  const q = activeQuestions[quizIdx];
+  const correct = i === q.correct;
+  quizAnswers.push({qid:q.id, selected:i, correct});
+  explainOpen = false;
+
+  // Style options
+  q.opts.forEach((_,j) => {
+    const el = document.getElementById('opt-'+j);
+    el.onclick = null; // disable re-selection
+    if (j === q.correct) { el.classList.add('correct'); el.querySelector('.option-letter').style.background='var(--green)'; el.querySelector('.option-letter').style.color='#fff'; }
+    else if (j === i && !correct) el.classList.add('wrong');
+    else el.classList.add('dim');
+  });
+  document.getElementById('quiz-explain-wrap').style.display = 'block';
+}
+function nextQuestion() { quizIdx++; renderQuizQuestion(); }
+function showQuizResults() {
+  const score = quizAnswers.filter(a=>a.correct).length;
+  const pct = Math.round(score/quizAnswers.length*100);
+  const pass = pct >= 72;
+  state.quizAttempts.unshift({date:new Date().toISOString(),domain:quizDomain,score,total:quizAnswers.length,wrong:quizAnswers.filter(a=>!a.correct).map(a=>a.qid)});
+  saveState();
+
+  const wrong = quizAnswers.filter(a=>!a.correct).map(a=>({ans:a, q:activeQuestions.find(q=>q.id===a.qid)}));
+  const scroll = document.getElementById('quiz-q-scroll');
+  scroll.innerHTML = `
+    <div class="quiz-results">
+      <div class="card-elevated score-card" style="border-top-color:${pass?'var(--green)':'var(--amber)'}">
+        <div style="font-size:52px;text-align:center;margin-bottom:8px">${pass?'🎉':'📚'}</div>
+        <div class="score-num" style="color:${pass?'var(--green)':'var(--amber)'};text-align:center">${pct}%</div>
+        <div class="score-sub">${score} / ${quizAnswers.length} correct</div>
+        <div class="pbar" style="height:8px"><div class="pbar-fill" style="background:${pass?'var(--green)':'var(--amber)'};width:${pct}%"></div></div>
+        <div style="margin-top:10px;font-size:13px;color:${pass?'var(--green)':'var(--amber)'};font-weight:600;text-align:center">${pass?'Passing score! Great work.':'Need '+(72-pct)+'% more to reach 720/1000'}</div>
+      </div>
+      ${wrong.length?`
+        <div style="font-weight:700;font-size:16px;margin-bottom:12px">Review Missed Questions (${wrong.length})</div>
+        ${wrong.map(({ans,q})=>`
+          <div class="wrong-item">
+            <div class="wrong-q">${q.q}</div>
+            <div class="wrong-yours">✗ You chose: ${q.opts[ans.selected]}</div>
+            <div class="wrong-correct">✓ Correct: ${q.opts[q.correct]}</div>
+            <div class="wrong-explain">${q.explain}</div>
+          </div>`).join('')}`:'<div style="text-align:center;padding:20px;color:var(--green);font-weight:700">🏆 Perfect score!</div>'}
+      <button class="btn btn-primary btn-block" onclick="startQuiz()" style="margin-top:20px;margin-bottom:10px">Try Again</button>
+      <button class="btn btn-ghost btn-block" onclick="closeQuiz()">Back to Setup</button>
+      <div style="height:40px"></div>
+    </div>`;
+  scroll.scrollTop = 0;
+}
+function showQuizHistory() {
+  const scroll = document.getElementById('quiz-q-scroll');
+  const attempts = state.quizAttempts;
+  document.getElementById('quiz-screen').classList.add('open');
+  document.getElementById('quiz-pbar').style.width = '0%';
+  document.getElementById('quiz-counter').textContent = 'History';
+  scroll.innerHTML = `
+    <div style="padding:20px">
+      <div style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;margin-bottom:16px">Quiz History</div>
+      ${!attempts.length?'<div class="empty-state"><div class="empty-emoji">🎯</div><div class="empty-title">No attempts yet</div></div>':
+        attempts.map(a=>{
+          const p=Math.round(a.score/a.total*100);
+          const pass=p>=72;
+          return `<div class="card" style="margin-bottom:10px;border-left:3px solid ${pass?'var(--green)':'var(--amber)'}">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:24px">${pass?'✅':'📖'}</span>
+              <div>
+                <div style="font-weight:700;color:${pass?'var(--green)':'var(--amber)'}">${p}% — ${a.score}/${a.total}</div>
+                <div style="font-size:12px;color:var(--text2)">${new Date(a.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}${a.domain?` · Domain ${a.domain}`:' · All Domains'}</div>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      <button class="btn btn-ghost btn-block" onclick="closeQuiz()" style="margin-top:16px">Back to Setup</button>
+      <div style="height:40px"></div>
+    </div>`;
+  scroll.scrollTop = 0;
+}
+function closeQuiz() {
+  document.getElementById('quiz-screen').classList.remove('open');
+  renderQuizSetup();
+}
+
+/* ═══════════════════════════════════════════════════
+   TRACKER
+═══════════════════════════════════════════════════ */
+let logDomains = [], logConf = 3;
+function renderTracker() {
+  // Week grid
+  const now = new Date();
+  const days = ['S','M','T','W','T','F','S'];
+  const weekEl = document.getElementById('week-grid');
+  weekEl.innerHTML = days.map((_,i)=>{
+    const d = new Date(now);
+    d.setDate(now.getDate() - now.getDay() + i);
+    const ds = d.toDateString();
+    const studied = state.sessions.some(s=>new Date(s.date).toDateString()===ds);
+    return `<div class="week-cell"><div class="week-dot ${studied?'studied':''}"></div><div class="week-day-lbl">${days[i]}</div></div>`;
+  }).join('');
+
+  // Stats
+  const totalMin = state.sessions.reduce((a,s)=>a+s.minutes,0);
+  const hrs = Math.floor(totalMin/60), mins = totalMin%60;
+  const known = Object.values(state.fcProgress).filter(v=>v==='known').length;
+  const avg = state.quizAttempts.length ? Math.round(state.quizAttempts.reduce((a,q)=>a+(q.score/q.total)*100,0)/state.quizAttempts.length) : null;
+  document.getElementById('track-stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-val" style="font-size:16px">${hrs}h ${mins}m</div><div class="stat-label">Study Time</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">${known}</div><div class="stat-label">Cards Known</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:${avg!==null&&avg>=72?'var(--green)':'var(--amber)'}">${avg!==null?avg+'%':'—'}</div><div class="stat-label">Quiz Avg</div></div>`;
+
+  // Session history
+  const histEl = document.getElementById('session-history');
+  if (!state.sessions.length) {
+    histEl.innerHTML = '<div class="empty-state"><div class="empty-emoji">📅</div><div class="empty-title">No sessions yet</div><div class="empty-sub">Log your first session above</div></div>';
+    return;
+  }
+  histEl.innerHTML = `<div class="card-elevated">` + state.sessions.slice(0,25).map((s,i)=>{
+    const d = new Date(s.date);
+    const confColor = s.confidence>=4?'var(--green)':s.confidence>=3?'var(--orange)':'var(--amber)';
+    const chips = (s.domains||[]).map(id=>`<span class="badge" style="background:${DOMAIN_COLORS[id]}22;color:${DOMAIN_COLORS[id]};font-size:9px">D${id}</span>`).join('');
+    return `${i>0?'<div class="divider"></div>':''}
+      <div class="session-item">
+        <div class="session-date-badge">
+          <div class="session-month">${d.toLocaleDateString('en-US',{month:'short'})}</div>
+          <div class="session-day-num">${d.getDate()}</div>
+        </div>
+        <div class="session-info">
+          <div class="session-mins">${s.minutes} min</div>
+          <div class="session-conf">${[1,2,3,4,5].map(n=>`<div class="conf-dot" style="background:${n<=s.confidence?confColor:'var(--dark4)'}"></div>`).join('')}</div>
+          ${chips?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px">${chips}</div>`:''}
+          ${s.notes?`<div class="session-notes">${s.notes}</div>`:''}
+        </div>
+      </div>`;
+  }).join('') + `</div>`;
+}
+
+function openLogModal() {
+  logDomains = []; logConf = 3;
+  document.getElementById('log-minutes').value = '';
+  document.getElementById('log-notes').value = '';
+  // Domain chips
+  document.getElementById('log-domain-chips').innerHTML = DOMAINS.map(d=>
+    `<div class="log-domain-chip" id="ldc-${d.id}" onclick="toggleLogDomain(${d.id})" style="border-color:var(--border2)">${d.short}</div>`
+  ).join('');
+  // Conf buttons
+  document.getElementById('log-conf-row').innerHTML = [1,2,3,4,5].map(n=>
+    `<button class="log-conf-btn ${n===3?'active':''}" id="lcb-${n}" onclick="setLogConf(${n})">${n}</button>`
+  ).join('');
+  document.getElementById('log-modal').classList.add('open');
+}
+function toggleLogDomain(id) {
+  const el = document.getElementById('ldc-'+id);
+  const idx = logDomains.indexOf(id);
+  if (idx>=0) { logDomains.splice(idx,1); el.style.background='transparent'; el.style.borderColor='var(--border2)'; el.style.color='var(--text2)'; }
+  else { logDomains.push(id); el.style.background=DOMAIN_COLORS[id]+'33'; el.style.borderColor=DOMAIN_COLORS[id]; el.style.color=DOMAIN_COLORS[id]; }
+}
+function setLogConf(n) {
+  logConf = n;
+  document.querySelectorAll('.log-conf-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('lcb-'+n).classList.add('active');
+}
+function saveSession() {
+  const mins = parseInt(document.getElementById('log-minutes').value);
+  if (!mins||isNaN(mins)) { alert('Please enter how many minutes you studied.'); return; }
+  state.sessions.unshift({date:new Date().toISOString(),minutes:mins,domains:logDomains,confidence:logConf,notes:document.getElementById('log-notes').value});
+  saveState();
+  closeLogModal();
+  renderTracker();
+}
+function closeLogModal() { document.getElementById('log-modal').classList.remove('open'); }
+
+function confirmReset() {
+  if (confirm('Reset ALL progress? This cannot be undone.')) {
+    state = {fcProgress:{},sessions:[],quizAttempts:[],domainNotes:{}};
+    saveState();
+    renderTracker(); renderHome(); renderFlash();
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   INSTALL BANNER (PWA)
+═══════════════════════════════════════════════════ */
+function dismissBanner() { document.getElementById('install-banner').style.display='none'; localStorage.setItem('banner_dismissed','1'); }
+window.addEventListener('load', () => {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true;
+  const dismissed = localStorage.getItem('banner_dismissed');
+  if (isIOS && !isStandalone && !dismissed) {
+    document.getElementById('install-banner').style.display = 'flex';
+  }
+});
+
+/* ═══════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════ */
+renderHome();
+renderStudy();
+</script>
+</body>
+</html>
